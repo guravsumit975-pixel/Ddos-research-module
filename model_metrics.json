@@ -1,0 +1,60 @@
+{
+  "accuracy": 0.336625,
+  "classification_report": {
+    "DDoS": {
+      "precision": 0.3534449202024134,
+      "recall": 0.3380491437081162,
+      "f1-score": 0.3455756422454805,
+      "support": 2686.0
+    },
+    "Intrusion": {
+      "precision": 0.32180334240186553,
+      "recall": 0.31209950998869207,
+      "f1-score": 0.3168771526980482,
+      "support": 2653.0
+    },
+    "Malware": {
+      "precision": 0.33484954513645904,
+      "recall": 0.3596392333709132,
+      "f1-score": 0.3468019568762457,
+      "support": 2661.0
+    },
+    "accuracy": 0.336625,
+    "macro avg": {
+      "precision": 0.3366992692469126,
+      "recall": 0.3365959623559071,
+      "f1-score": 0.3364182506065914,
+      "support": 8000.0
+    },
+    "weighted avg": {
+      "precision": 0.3367664953329936,
+      "recall": 0.336625,
+      "f1-score": 0.3364664085533715,
+      "support": 8000.0
+    }
+  },
+  "confusion_matrix": [
+    [
+      908,
+      866,
+      912
+    ],
+    [
+      836,
+      828,
+      989
+    ],
+    [
+      825,
+      879,
+      957
+    ]
+  ],
+  "labels": [
+    "DDoS",
+    "Intrusion",
+    "Malware"
+  ],
+  "train_rows": 32000,
+  "test_rows": 8000
+}

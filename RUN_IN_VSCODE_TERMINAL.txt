@@ -1,0 +1,243 @@
+RUNNING THE CYBERSECURITY MODULE IN VS CODE
+============================================
+
+This guide explains how to run the cybersecurity analysis dashboard from the
+VS Code terminal on a Windows computer.
+
+You do not need to understand programming. Follow the steps in order and copy
+and paste the commands exactly as shown.
+
+
+PART 1: INSTALL THE REQUIRED SOFTWARE
+-------------------------------------
+
+1. Install Python
+
+   Open a web browser and visit:
+
+   https://www.python.org/downloads/
+
+   Download and install Python 3.11 or newer.
+
+   During installation, make sure you select the option:
+
+   Add Python to PATH
+
+   Then finish the installation.
+
+
+PART 2: OPEN THE PROJECT IN VS CODE
+------------------------------------
+
+1. Open Visual Studio Code.
+
+2. Select File from the top menu.
+
+3. Select Open Folder.
+
+4. Choose the project folder named:
+
+   research module
+
+5. Select Select Folder.
+
+You should see files such as these in the left Explorer panel:
+
+   app.py
+   analysis_module.py
+   ml_module.py
+   cybersecurity_attacks.csv
+   requirements.txt
+
+
+PART 3: OPEN THE VS CODE TERMINAL
+----------------------------------
+
+1. In VS Code, select Terminal from the top menu.
+
+2. Select New Terminal.
+
+3. A terminal panel will appear at the bottom of VS Code.
+
+The terminal should already be opened inside the research module folder. To
+confirm this, you should see the folder name in the terminal path.
+
+
+PART 4: CREATE A PRIVATE PROJECT ENVIRONMENT
+---------------------------------------------
+
+A virtual environment is a private space for this project. It keeps the
+project's software separate from other programs on the computer.
+
+Copy and paste this command into the VS Code terminal, then press Enter:
+
+   py -m venv .venv
+
+Wait until the command finishes. It may take a few seconds.
+
+
+PART 5: ACTIVATE THE ENVIRONMENT
+---------------------------------
+
+Copy and paste this command, then press Enter:
+
+   .\.venv\Scripts\Activate.ps1
+
+After activation, the terminal line usually starts with (.venv). This means
+the project environment is active.
+
+If Windows blocks the activation command, copy and paste this command:
+
+   Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+
+Press Enter, then run the activation command again:
+
+   .\.venv\Scripts\Activate.ps1
+
+
+PART 6: INSTALL THE PROJECT SOFTWARE
+-------------------------------------
+
+Copy and paste this command, then press Enter:
+
+   python -m pip install -r requirements.txt
+
+This installs the software needed by the project. The installation may take
+several minutes depending on the internet connection.
+
+Wait until the terminal returns to a normal command line.
+
+
+PART 7: START THE DASHBOARD
+----------------------------
+
+Copy and paste this command, then press Enter:
+
+   python -m streamlit run app.py
+
+After a few seconds, the terminal will display a web address similar to:
+
+   http://localhost:8501
+
+Hold the Ctrl key on the keyboard and click that web address. The dashboard
+will open in your web browser.
+
+If Ctrl-click does not open it, copy the address and paste it into a browser.
+
+
+PART 8: USE THE DASHBOARD
+--------------------------
+
+The dashboard starts with the included cybersecurity_attacks.csv file.
+
+You can use the controls on the left side of the page to:
+
+1. Select an attack type.
+2. Select a severity level.
+3. Select a network protocol.
+4. Select an action taken.
+5. Select a network segment.
+6. Set a minimum and maximum anomaly score.
+7. Search for a source or destination IP address.
+
+The results table and charts update after you select a filter.
+
+To remove a filter, select All in that filter's dropdown menu.
+
+To save the results, select Download filtered CSV.
+
+
+PART 9: USE A DIFFERENT CSV FILE
+---------------------------------
+
+1. In the dashboard, find Upload a compatible CSV on the left side.
+
+2. Select Browse files or Upload.
+
+3. Choose the new CSV file from your computer.
+
+4. Wait for the dashboard to reload the data.
+
+The new file must contain the same important column names as the original
+file, including:
+
+   Attack Type
+   Severity Level
+   Protocol
+   Anomaly Scores
+   Source IP Address
+   Destination IP Address
+
+If the file is missing required columns, the dashboard will show an error
+message explaining which columns are missing.
+
+
+PART 10: STOP THE DASHBOARD
+----------------------------
+
+To stop the dashboard, return to the VS Code terminal where it is running and
+press:
+
+   Ctrl + C
+
+If VS Code asks for confirmation, confirm that you want to stop the process.
+
+Closing the browser does not stop the dashboard. Use Ctrl + C in the terminal
+to stop it completely.
+
+
+PART 11: START IT AGAIN LATER
+------------------------------
+
+When you want to use the project again:
+
+1. Open the research module folder in VS Code.
+2. Open a new VS Code terminal.
+3. Activate the environment:
+
+   .\.venv\Scripts\Activate.ps1
+
+4. Start the dashboard:
+
+   python -m streamlit run app.py
+
+5. Open http://localhost:8501 in your browser.
+
+You do not need to create the environment or install the software again unless
+the .venv folder was deleted.
+
+
+COMMON PROBLEMS
+---------------
+
+Problem: The command 'py' is not recognized.
+
+Solution: Python is not installed correctly, or it was not added to PATH.
+Install Python again and select Add Python to PATH during installation.
+
+
+Problem: The folder or file cannot be found.
+
+Solution: Make sure VS Code opened the research module folder. In the Explorer
+panel, confirm that app.py and requirements.txt are visible.
+
+
+Problem: The address http://localhost:8501 does not open.
+
+Solution: Check that the Streamlit command is still running in the terminal.
+If needed, run this command again:
+
+   python -m streamlit run app.py
+
+
+Problem: The dashboard says that columns are missing.
+
+Solution: The uploaded CSV does not have the required column names. Use the
+original cybersecurity_attacks.csv file or prepare the new CSV with the same
+column names listed in Part 9.
+
+
+Problem: The terminal shows (.venv) and the command line is waiting.
+
+Solution: This is normal. The dashboard is running. Open
+http://localhost:8501 in your browser.
