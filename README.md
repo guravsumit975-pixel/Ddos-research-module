@@ -75,6 +75,54 @@ action, and network segment, plus anomaly-score and IP search filters. Results
 can be downloaded as CSV. The prediction panel uses the saved model to return
 an attack type and class probabilities for a manually entered event.
 
+### Estimated operational impact
+
+The dashboard includes a planning estimate that avoids treating each telemetry
+row as a confirmed incident. For each attack type and severity, it calculates:
+
+```text
+Estimated incidents = log events / assumed events per incident
+Estimated downtime = estimated incidents x downtime hours per incident x attack-type multiplier
+Recovery cost = downtime hours x business cost per hour
+				 + incident-response hours x response-team hourly rate
+```
+
+The starting assumptions are illustrative and editable in the dashboard:
+
+| Severity | Events per incident | Downtime hours | Response hours |
+| --- | ---: | ---: | ---: |
+| High | 25 | 8 | 12 |
+| Medium | 50 | 4 | 6 |
+| Low | 100 | 1 | 2 |
+
+The default business cost is `INR 830,000` per downtime hour and the response-
+team rate is `INR 14,525` per hour. These values use an illustrative conversion
+of `1 USD = INR 83` from the earlier defaults. Attack-type multipliers start at
+`1.2` for DDoS, `1.1` for Intrusion, and `1.0` for Malware. Replace these
+values with organization-specific incident history, finance assumptions, and
+staffing rates before using the estimate for planning or reporting.
+
+## Financial-loss module
+
+Run the standalone financial-loss estimate with:
+
+```powershell
+python financial_loss_module.py
+```
+
+Export the attack-type and severity detail table with:
+
+```powershell
+python financial_loss_module.py --output financial_loss_estimates.csv
+```
+
+The module reports all financial values in INR. It reuses the incident-
+normalization and recovery-cost model, then adds severity-based estimates for
+legal/compliance work, customer notification, and remediation. The result is a
+potential-loss planning model, not an audit of actual financial loss. Replace the assumptions in
+`financial_loss_module.py` with organization-specific values before using it
+for budgeting, reporting, or risk decisions.
+
 Timestamp
 Source IP Address
 Destination IP Address

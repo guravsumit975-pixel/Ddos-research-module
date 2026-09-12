@@ -52,6 +52,70 @@ def category_counts(data: pd.DataFrame, column: str) -> pd.DataFrame:
     return data[column].fillna("Unknown").value_counts().rename_axis(column).reset_index(name="count")
 
 
+def estimate_operational_impact(
+    data: pd.DataFrame,
+    severity_assumptions: dict[str, dict[str, float]],
+    attack_multipliers: dict[str, float],
+    business_cost_per_hour: float,
+    response_team_hourly_rate: float,
+) -> tuple[pd.DataFrame, dict[str, float]]:
+    """Estimate incidents, downtime, and recovery cost from log events.
+
+    Event rows are converted to expected incident counts before estimating
+    impact. This avoids treating every telemetry row as a separate incident.
+    """
+    required = {"Attack Type", "Severity Level"}
+    missing = required.difference(data.columns)
+    if missing:
+        raise ValueError(f"Missing required columns: {', '.join(sorted(missing))}")
+
+    assumptions = (
+        pd.DataFrame.from_dict(severity_assumptions, orient="index")
+        .rename_axis("Severity Level")
+        .reset_index()
+    )
+    events = (
+        data.assign(
+            **{
+                "Attack Type": data["Attack Type"].fillna("Unknown").astype(str),
+                "Severity Level": data["Severity Level"].fillna("Unknown").astype(str),
+            }
+        )
+        .groupby(["Attack Type", "Severity Level"], dropna=False)
+        .size()
+        .reset_index(name="Log events")
+    )
+    detail = events.merge(assumptions, on="Severity Level", how="left")
+    if detail[["events_per_incident", "downtime_hours", "response_hours"]].isna().any().any():
+        unknown_severities = detail.loc[
+            detail["events_per_incident"].isna(), "Severity Level"
+        ].unique()
+        raise ValueError(f"Missing severity assumptions for: {', '.join(unknown_severities)}")
+
+    detail["Attack multiplier"] = detail["Attack Type"].map(attack_multipliers).fillna(1.0)
+    detail["Estimated incidents"] = detail["Log events"] / detail["events_per_incident"]
+    detail["Downtime hours"] = (
+        detail["Estimated incidents"] * detail["downtime_hours"] * detail["Attack multiplier"]
+    )
+    detail["Incident-response hours"] = (
+        detail["Estimated incidents"] * detail["response_hours"] * detail["Attack multiplier"]
+    )
+    detail["Business downtime cost"] = detail["Downtime hours"] * business_cost_per_hour
+    detail["Response cost"] = (
+        detail["Incident-response hours"] * response_team_hourly_rate
+    )
+    detail["Recovery cost"] = detail["Business downtime cost"] + detail["Response cost"]
+
+    totals = {
+        "log_events": float(detail["Log events"].sum()),
+        "estimated_incidents": float(detail["Estimated incidents"].sum()),
+        "downtime_hours": float(detail["Downtime hours"].sum()),
+        "incident_response_hours": float(detail["Incident-response hours"].sum()),
+        "recovery_cost": float(detail["Recovery cost"].sum()),
+    }
+    return detail, totals
+
+
 def monthly_attack_trends(data: pd.DataFrame) -> pd.DataFrame:
     """Return attack counts grouped by calendar month and attack type."""
     required = {"Timestamp", "Attack Type"}
